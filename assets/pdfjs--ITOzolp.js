@@ -1,0 +1,1 @@
+export{n as openPdf}from"./pdfjs-ghcUlA5D.js";

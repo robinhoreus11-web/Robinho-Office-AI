@@ -1,0 +1,1 @@
+export{r as toPdf}from"./pdf-BV2IBO6Q.js";

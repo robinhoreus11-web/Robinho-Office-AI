@@ -1,0 +1,23 @@
+{
+  "name": "Robinho Office AI",
+  "short_name": "Robinho Office",
+  "description": "أدوات PDF وWord والصور وسكانر وتقارير، بالعربية والإنجليزية. ملفاتك تبقى على جهازك.",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1C34C8",
+  "theme_color": "#1C34C8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "السكانر", "url": "./#scan-pdf" },
+    { "name": "تعديل PDF", "url": "./#edit-pdf" },
+    { "name": "PDF إلى Word", "url": "./#pdf-to-word" }
+  ]
+}

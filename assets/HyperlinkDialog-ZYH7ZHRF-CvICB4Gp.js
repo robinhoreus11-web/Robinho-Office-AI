@@ -1,0 +1,1 @@
+export{f as HyperlinkDialog,c as createBookmarkLinkData,m as createHyperlinkData,i as default,s as emailToMailto,n as extractBookmarksForDialog,o as getDisplayText,u as getUrlType,d as isBookmarkHyperlinkData,l as isExternalHyperlinkData,r as isValidUrl,a as normalizeUrl,p as phoneToTel,t as useHyperlinkDialog}from"./chunk-J72K2BOS-Cpk8sfNI.js";
