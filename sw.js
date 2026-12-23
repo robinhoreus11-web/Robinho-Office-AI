@@ -16,15 +16,21 @@ const answer = async (req, name = req) => {
   const c = await caches.open(STORE), hit = await c.match(name, { ignoreSearch: true }); if (hit) return hit
   const r = await fetch(req); if (r.ok && r.status === 200) await c.put(name, r.clone()); return r
 }
-/** The page itself comes from the internet when it answers in time, and otherwise from this device. */
-const page = async req => {
-  const c = await caches.open(STORE), kept = await c.match(here('./')), fresh = fetch(req).then(async r => { if (r.ok) await c.put(here('./'), r.clone()); return r })
+/** The page itself comes from the internet when it answers at once, and otherwise from this device. When a newer one comes in after that, the open page is told. */
+const page = async (req, e) => {
+  const c = await caches.open(STORE), kept = await c.match(here('./')), old = kept && await kept.clone().text(); let late = false
+  const fresh = fetch(req).then(async r => {
+    if (!r.ok) return r; const now = await r.clone().text(); await c.put(here('./'), r.clone())
+    // The page needs a moment before it can listen.
+    if (late && now !== old) { await new Promise(ok => setTimeout(ok, 2500)); for (const w of await self.clients.matchAll({ type: 'window' })) w.postMessage({ update: true }) } return r
+  })
   if (!kept) return fresh
-  return Promise.race([fresh.catch(() => kept.clone()), new Promise(ok => setTimeout(() => ok(kept.clone()), 3500))])
+  e.waitUntil(fresh.catch(() => {}))
+  return Promise.race([fresh.then(r => (r.ok ? r : kept.clone()), () => kept.clone()), new Promise(ok => setTimeout(() => { late = true; ok(kept.clone()) }, 900))])
 }
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method !== 'GET' || !u.href.startsWith(self.registration.scope)) return
-  if (e.request.mode === 'navigate') return e.respondWith(page(e.request))
+  if (e.request.mode === 'navigate') return e.respondWith(page(e.request, e))
   if (u.pathname.includes('/assets/')) return e.respondWith(answer(e.request))
   if (/\.(png|webmanifest)$/.test(u.pathname)) e.respondWith(answer(e.request))
 })

@@ -1,0 +1,1 @@
+var e=e=>new Promise(t=>setTimeout(t,e));async function t(t){for(let n=1;;n++)try{return await t()}catch(t){if(n>2)throw t;await e(700*n)}}export{e as n,t};
