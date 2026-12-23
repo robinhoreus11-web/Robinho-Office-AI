@@ -1,0 +1,1 @@
+export{t as FONTS,n as default}from"./WordEditor-CFbaEwoj.js";
