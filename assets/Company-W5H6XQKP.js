@@ -1,1 +1,0 @@
-export{t as CompanyBox,n as CompanyPanel,r as CompanyPaper}from"./Company-D3AwhGkx.js";
