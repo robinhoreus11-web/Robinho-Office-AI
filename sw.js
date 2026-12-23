@@ -40,6 +40,8 @@ async function receive(req) {
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url); if (e.request.method === 'POST' && u.href === here('share')) return e.respondWith(receive(e.request))
   if (e.request.method !== 'GET' || !u.href.startsWith(self.registration.scope)) return
+  // The invitation is a page of its own. It must never be kept in the place of the platform.
+  if (u.href.startsWith(here('invite/'))) return
   if (e.request.mode === 'navigate') return e.respondWith(page(e.request, e))
   if (u.pathname.includes('/assets/')) return e.respondWith(answer(e.request))
   if (/\.png$/.test(u.pathname)) e.respondWith(answer(e.request))
