@@ -1,1 +1,0 @@
-export{t as TextWriter,n as shape}from"./pdftext-C50TJdYm.js";
