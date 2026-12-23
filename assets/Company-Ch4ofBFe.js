@@ -1,1 +1,0 @@
-export{t as CompanyBox,n as CompanyPanel,r as CompanyPaper}from"./Company-RcPhyvm6.js";
