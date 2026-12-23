@@ -28,11 +28,23 @@ const page = async (req, e) => {
   e.waitUntil(fresh.catch(() => {}))
   return Promise.race([fresh.then(r => (r.ok ? r : kept.clone()), () => kept.clone()), new Promise(ok => setTimeout(() => { late = true; ok(kept.clone()) }, 900))])
 }
+/** Files that another program shares wait here, on this device, until the page takes them. The same name stands in src/ui/arrive.tsx. */
+const INBOX = 'robinho-office-inbox'
+async function receive(req) {
+  try {
+    const files = (await req.formData()).getAll('files').filter(f => f instanceof File && f.size), c = await caches.open(INBOX), at = Date.now()
+    for (const [i, f] of files.entries()) await c.put(here(`shared/${at}-${i}`), new Response(f, { headers: { 'content-type': f.type || 'application/octet-stream', 'x-name': encodeURIComponent(f.name), 'x-at': String(at + i) } }))
+  } catch (x) { console.warn('shared files', x) }
+  return Response.redirect(here('./'), 303)
+}
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url); if (e.request.method !== 'GET' || !u.href.startsWith(self.registration.scope)) return
+  const u = new URL(e.request.url); if (e.request.method === 'POST' && u.href === here('share')) return e.respondWith(receive(e.request))
+  if (e.request.method !== 'GET' || !u.href.startsWith(self.registration.scope)) return
   if (e.request.mode === 'navigate') return e.respondWith(page(e.request, e))
   if (u.pathname.includes('/assets/')) return e.respondWith(answer(e.request))
-  if (/\.(png|webmanifest)$/.test(u.pathname)) e.respondWith(answer(e.request))
+  if (/\.png$/.test(u.pathname)) e.respondWith(answer(e.request))
+  // What the installed program can do is written here, so a newer one always wins.
+  if (u.pathname.endsWith('.webmanifest')) e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(async r => { if (r.ok) await (await caches.open(STORE)).put(e.request, r.clone()); return r }).catch(() => answer(e.request)))
 })
 
 /** Fetches what is not here yet: every file up to the size `most`, in bytes, and the ones that the page has used. */
