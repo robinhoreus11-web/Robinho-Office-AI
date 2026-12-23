@@ -1,0 +1,1 @@
+export{d as PDFDocument}from"./es-DN4BXwpI.js";
