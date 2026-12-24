@@ -19,7 +19,8 @@ const answer = async (req, name = req) => {
 /** The page itself comes from the internet when it answers at once, and otherwise from this device. When a newer one comes in after that, the open page is told. */
 const page = async (req, e) => {
   const c = await caches.open(STORE), kept = await c.match(here('./')), old = kept && await kept.clone().text(); let late = false
-  const fresh = fetch(req).then(async r => {
+  // The browser would otherwise give back its own copy for ten minutes.
+  const fresh = fetch(req.url, { cache: 'no-cache' }).then(async r => {
     if (!r.ok) return r; const now = await r.clone().text(); await c.put(here('./'), r.clone())
     // The page needs a moment before it can listen.
     if (late && now !== old) { await new Promise(ok => setTimeout(ok, 2500)); for (const w of await self.clients.matchAll({ type: 'window' })) w.postMessage({ update: true }) } return r
