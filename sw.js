@@ -12,6 +12,12 @@ async function tidy(list) {
   const c = await caches.open(STORE), known = new Set(list.map(f => here(f.name)))
   for (const r of await c.keys()) if (r.url.includes('/assets/') && !known.has(r.url)) await c.delete(r)
 }
+/** With these words a browser lets the platform use several processors at once, which the reading voice needs. The host of the site cannot send them itself. */
+const alone = r => {
+  if (!r || !r.status || r.type === 'opaque' || r.type === 'opaqueredirect') return r
+  const h = new Headers(r.headers); h.set('Cross-Origin-Opener-Policy', 'same-origin'); h.set('Cross-Origin-Embedder-Policy', 'require-corp'); h.set('Cross-Origin-Resource-Policy', 'same-origin')
+  return new Response([204, 205, 304].includes(r.status) ? null : r.body, { status: r.status, statusText: r.statusText, headers: h })
+}
 const answer = async (req, name = req) => {
   const c = await caches.open(STORE), hit = await c.match(name, { ignoreSearch: true }); if (hit) return hit
   const r = await fetch(req); if (r.ok && r.status === 200) await c.put(name, r.clone()); return r
@@ -43,8 +49,8 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !u.href.startsWith(self.registration.scope)) return
   // The invitation is a page of its own. It must never be kept in the place of the platform.
   if (u.href.startsWith(here('invite/'))) return
-  if (e.request.mode === 'navigate') return e.respondWith(page(e.request, e))
-  if (u.pathname.includes('/assets/')) return e.respondWith(answer(e.request))
+  if (e.request.mode === 'navigate') return e.respondWith(page(e.request, e).then(alone))
+  if (u.pathname.includes('/assets/')) return e.respondWith(answer(e.request).then(alone))
   if (/\.png$/.test(u.pathname)) e.respondWith(answer(e.request))
   // What the installed program can do is written here, so a newer one always wins.
   if (u.pathname.endsWith('.webmanifest')) e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(async r => { if (r.ok) await (await caches.open(STORE)).put(e.request, r.clone()); return r }).catch(() => answer(e.request)))
