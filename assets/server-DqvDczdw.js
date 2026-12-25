@@ -1,0 +1,1 @@
+var e=`https://robinho-office-ai.robinhoreus11.workers.dev`,t=`https://robinhoreus11-web.github.io/Robinho-Office-AI/`,n=`https://robinho-office.pages.dev/`,r=globalThis.location?.origin===new URL(n).origin,i=r?n:t;export{n as a,e as i,t as n,r,i as t};
