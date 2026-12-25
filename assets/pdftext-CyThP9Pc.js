@@ -1,0 +1,1 @@
+export{t as TextWriter,n as shape}from"./pdftext-D-a5Ot1V.js";
