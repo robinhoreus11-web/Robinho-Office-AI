@@ -1,0 +1,1 @@
+var e=(e,t)=>Object.assign(document.createElement(`canvas`),{width:Math.max(1,Math.round(e)),height:Math.max(1,Math.round(t))}),t=(e,t,n)=>new Promise((r,i)=>e.toBlob(e=>e?r(e):i(Error(`canvas`)),t,n));export{t as n,e as t};

@@ -1,0 +1,2 @@
+function e(e,t){let n=[];for(let r of e.split(`
+`)){let e=``;for(let i of r.split(/(?<=\s)/)){for(e&&!t(e+i.trimEnd())&&(n.push(e.trimEnd()),e=``);!e&&!t(i.trimEnd());){let e=[...i],r=1,a=e.length;if(a<2)break;for(;r+1<a;){let n=r+a>>1;t(e.slice(0,n).join(``))?r=n:a=n}n.push(e.slice(0,r).join(``)),i=e.slice(r).join(``)}e+=i}n.push(e.trimEnd())}return n}export{e as t};
